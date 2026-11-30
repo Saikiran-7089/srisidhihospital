@@ -1,0 +1,6 @@
+{
+  "name": "Sri Siddhi Multi Speciality Hospital",
+  "description": "Pioneering minimal access laparoscopic and diode laser surgical excellence led by Dr. Khamampati Krishna Goud in Suryapet, Telangana. Open 24/7 for emergency and casualty care.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

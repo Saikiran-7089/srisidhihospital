@@ -1,0 +1,126 @@
+{
+  "entities": {
+    "AppointmentRequest": {
+      "title": "AppointmentRequest",
+      "description": "Minimal patient appointment request submitted via the public booking form without authentication. Stores only scheduling essentials (no medical history or detailed clinical notes).",
+      "type": "object",
+      "properties": {
+        "referenceNumber": {
+          "type": "string",
+          "description": "Unique booking reference number displayed to the patient.",
+          "minLength": 14,
+          "maxLength": 20,
+          "pattern": "^SSMH-[0-9]{4}-[0-9]{4}$"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Patient full name for OPD registration callback.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "description": "Normalized 10-digit Indian mobile number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{10}$"
+        },
+        "preferredDate": {
+          "type": "string",
+          "description": "Preferred visit date in ISO YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "concern": {
+          "type": "string",
+          "description": "Selected hospital clinical department or concern category.",
+          "minLength": 2,
+          "maxLength": 60,
+          "enum": [
+            "Laparoscopic Surgery",
+            "Laser Proctology",
+            "GI Endoscopy",
+            "Diabetic Foot Care",
+            "General Surgery",
+            "Emergency Consultation"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "description": "Operational workflow status managed solely by authorized hospital staff.",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was submitted."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was last updated."
+        }
+      },
+      "required": [
+        "referenceNumber",
+        "patientName",
+        "phone",
+        "preferredDate",
+        "concern",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffAdmin": {
+      "title": "StaffAdmin",
+      "description": "Authorized hospital staff record granting access to view and manage appointment requests.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address of the authorized hospital staff member.",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Staff member display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "description": "Assigned role identifier.",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt", "addedBy"]
+    }
+  },
+  "firestore": {
+    "/appointment_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/AppointmentRequest" },
+      "description": "Minimal patient appointment requests created publicly without login and read/managed exclusively by authorized hospital staff admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/StaffAdmin" },
+      "description": "Authorized hospital staff admin registry checked by Firestore security rules."
+    }
+  }
+}
